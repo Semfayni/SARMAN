@@ -1,0 +1,1774 @@
+[
+  {
+    "model": "Original v2 (saved file)",
+    "features": "legacy",
+    "labels": "manual (original split)",
+    "test": {
+      "manual": {
+        "n": 120,
+        "accuracy": 0.7083,
+        "macro_f1": 0.7142,
+        "kappa": 0.5987,
+        "per_class": {
+          "buildings": {
+            "precision": 0.88,
+            "recall": 0.8462,
+            "f1": 0.8627,
+            "support": 26
+          },
+          "plane": {
+            "precision": 0.5714,
+            "recall": 0.8,
+            "f1": 0.6667,
+            "support": 40
+          },
+          "trees": {
+            "precision": 0.5294,
+            "recall": 0.3103,
+            "f1": 0.3913,
+            "support": 29
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.88,
+            "f1": 0.9362,
+            "support": 25
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            32,
+            8,
+            0
+          ],
+          [
+            0,
+            20,
+            9,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            22
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1414,
+        "accuracy": 0.5912,
+        "macro_f1": 0.5384,
+        "kappa": 0.3469,
+        "per_class": {
+          "buildings": {
+            "precision": 0.5556,
+            "recall": 0.9023,
+            "f1": 0.6877,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.6444,
+            "recall": 0.6277,
+            "f1": 0.636,
+            "support": 693
+          },
+          "trees": {
+            "precision": 0.557,
+            "recall": 0.5038,
+            "f1": 0.5291,
+            "support": 524
+          },
+          "water": {
+            "precision": 0.3469,
+            "recall": 0.2656,
+            "f1": 0.3009,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            120,
+            0,
+            1,
+            12
+          ],
+          [
+            60,
+            435,
+            187,
+            11
+          ],
+          [
+            29,
+            222,
+            264,
+            9
+          ],
+          [
+            7,
+            18,
+            22,
+            17
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 56,
+        "accuracy": 0.7321,
+        "macro_f1": 0.6812,
+        "kappa": 0.4305,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 0.8421,
+            "recall": 0.8,
+            "f1": 0.8205,
+            "support": 40
+          },
+          "trees": {
+            "precision": 0.2727,
+            "recall": 0.3333,
+            "f1": 0.3,
+            "support": 9
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.8571,
+            "f1": 0.9231,
+            "support": 7
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            32,
+            8,
+            0
+          ],
+          [
+            0,
+            6,
+            3,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6
+          ]
+        ]
+      },
+      "map": {
+        "n": 11072,
+        "accuracy": 0.5095,
+        "macro_f1": 0.3604,
+        "kappa": 0.1803,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0717,
+            "recall": 0.8844,
+            "f1": 0.1326,
+            "support": 173
+          },
+          "plane": {
+            "precision": 0.7746,
+            "recall": 0.5214,
+            "f1": 0.6233,
+            "support": 7554
+          },
+          "trees": {
+            "precision": 0.4508,
+            "recall": 0.4571,
+            "f1": 0.4539,
+            "support": 3196
+          },
+          "water": {
+            "precision": 0.144,
+            "recall": 0.5906,
+            "f1": 0.2316,
+            "support": 149
+          }
+        },
+        "confusion_matrix": [
+          [
+            153,
+            1,
+            1,
+            18
+          ],
+          [
+            1492,
+            3939,
+            1754,
+            369
+          ],
+          [
+            476,
+            1123,
+            1461,
+            136
+          ],
+          [
+            14,
+            22,
+            25,
+            88
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "Random Forest (no CNN)",
+    "features": "patch statistics of dB",
+    "labels": "manual",
+    "seed": 0,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.6685,
+        "macro_f1": 0.7038,
+        "kappa": 0.5365,
+        "per_class": {
+          "buildings": {
+            "precision": 0.6395,
+            "recall": 0.7971,
+            "f1": 0.7097,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.5965,
+            "recall": 0.7669,
+            "f1": 0.6711,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.6721,
+            "recall": 0.3565,
+            "f1": 0.4659,
+            "support": 115
+          },
+          "water": {
+            "precision": 0.9787,
+            "recall": 0.9583,
+            "f1": 0.9684,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            55,
+            9,
+            5,
+            0
+          ],
+          [
+            15,
+            102,
+            15,
+            1
+          ],
+          [
+            14,
+            60,
+            41,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            46
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.771,
+        "macro_f1": 0.6531,
+        "kappa": 0.6438,
+        "per_class": {
+          "buildings": {
+            "precision": 0.5343,
+            "recall": 0.8195,
+            "f1": 0.6469,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.994,
+            "recall": 0.6957,
+            "f1": 0.8185,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.7241,
+            "recall": 0.9096,
+            "f1": 0.8063,
+            "support": 531
+          },
+          "water": {
+            "precision": 0.3239,
+            "recall": 0.3594,
+            "f1": 0.3407,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            109,
+            1,
+            0,
+            23
+          ],
+          [
+            56,
+            496,
+            143,
+            18
+          ],
+          [
+            39,
+            2,
+            483,
+            7
+          ],
+          [
+            0,
+            0,
+            41,
+            23
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.7976,
+        "macro_f1": 0.8392,
+        "kappa": 0.5817,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 0.9903,
+            "recall": 0.7727,
+            "f1": 0.8681,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.5882,
+            "recall": 0.8333,
+            "f1": 0.6897,
+            "support": 24
+          },
+          "water": {
+            "precision": 0.9231,
+            "recall": 1.0,
+            "f1": 0.96,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            102,
+            14,
+            1
+          ],
+          [
+            3,
+            1,
+            20,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            12
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "Random Forest (no CNN)",
+    "features": "patch statistics of dB",
+    "labels": "auto",
+    "seed": 0,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.4822,
+        "macro_f1": 0.3849,
+        "kappa": 0.2119,
+        "per_class": {
+          "buildings": {
+            "precision": 0.3333,
+            "recall": 0.029,
+            "f1": 0.0533,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.4421,
+            "recall": 0.9474,
+            "f1": 0.6029,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.5439,
+            "recall": 0.2696,
+            "f1": 0.3605,
+            "support": 115
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.3542,
+            "f1": 0.5231,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            2,
+            55,
+            12,
+            0
+          ],
+          [
+            0,
+            126,
+            7,
+            0
+          ],
+          [
+            0,
+            84,
+            31,
+            0
+          ],
+          [
+            4,
+            20,
+            7,
+            17
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.982,
+        "macro_f1": 0.981,
+        "kappa": 0.9704,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9769,
+            "recall": 0.9549,
+            "f1": 0.9658,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.9929,
+            "recall": 0.9762,
+            "f1": 0.9844,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.9688,
+            "recall": 0.9944,
+            "f1": 0.9814,
+            "support": 531
+          },
+          "water": {
+            "precision": 0.9846,
+            "recall": 1.0,
+            "f1": 0.9922,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            127,
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            696,
+            15,
+            0
+          ],
+          [
+            1,
+            2,
+            528,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            64
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.9583,
+        "macro_f1": 0.9395,
+        "kappa": 0.8891,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 0.9921,
+            "recall": 0.9545,
+            "f1": 0.973,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889,
+            "support": 24
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            126,
+            6,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            11
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "CNN v2",
+    "features": "legacy",
+    "labels": "manual",
+    "seed": 0,
+    "epochs_run": 30,
+    "train_time_s": 136.6,
+    "n_train": 3472,
+    "n_val": 587,
+    "train_accuracy": 1.0,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.6575,
+        "macro_f1": 0.7062,
+        "kappa": 0.5171,
+        "per_class": {
+          "buildings": {
+            "precision": 0.8448,
+            "recall": 0.7101,
+            "f1": 0.7717,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.5679,
+            "recall": 0.6917,
+            "f1": 0.6237,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.5699,
+            "recall": 0.4609,
+            "f1": 0.5096,
+            "support": 115
+          },
+          "water": {
+            "precision": 0.8846,
+            "recall": 0.9583,
+            "f1": 0.92,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            49,
+            12,
+            5,
+            3
+          ],
+          [
+            4,
+            92,
+            35,
+            2
+          ],
+          [
+            3,
+            58,
+            53,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            46
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.5975,
+        "macro_f1": 0.5382,
+        "kappa": 0.3642,
+        "per_class": {
+          "buildings": {
+            "precision": 0.5244,
+            "recall": 0.8872,
+            "f1": 0.6592,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.6834,
+            "recall": 0.6115,
+            "f1": 0.6454,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.5603,
+            "recall": 0.5424,
+            "f1": 0.5512,
+            "support": 531
+          },
+          "water": {
+            "precision": 0.2969,
+            "recall": 0.2969,
+            "f1": 0.2969,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            118,
+            0,
+            1,
+            14
+          ],
+          [
+            59,
+            436,
+            204,
+            14
+          ],
+          [
+            43,
+            183,
+            288,
+            17
+          ],
+          [
+            5,
+            19,
+            21,
+            19
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.7024,
+        "macro_f1": 0.6994,
+        "kappa": 0.375,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 0.902,
+            "recall": 0.697,
+            "f1": 0.7863,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.2917,
+            "recall": 0.5833,
+            "f1": 0.3889,
+            "support": 24
+          },
+          "water": {
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            92,
+            34,
+            2
+          ],
+          [
+            0,
+            10,
+            14,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            12
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "CNN v3",
+    "features": "db3",
+    "labels": "manual",
+    "seed": 0,
+    "epochs_run": 57,
+    "train_time_s": 504.0,
+    "n_train": 3472,
+    "n_val": 587,
+    "train_accuracy": 0.79,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.7534,
+        "macro_f1": 0.7997,
+        "kappa": 0.6532,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9077,
+            "recall": 0.8551,
+            "f1": 0.8806,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.6711,
+            "recall": 0.7669,
+            "f1": 0.7158,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.67,
+            "recall": 0.5826,
+            "f1": 0.6233,
+            "support": 115
+          },
+          "water": {
+            "precision": 0.9792,
+            "recall": 0.9792,
+            "f1": 0.9792,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            59,
+            4,
+            5,
+            1
+          ],
+          [
+            3,
+            102,
+            28,
+            0
+          ],
+          [
+            2,
+            46,
+            67,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            47
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.7335,
+        "macro_f1": 0.6528,
+        "kappa": 0.5862,
+        "per_class": {
+          "buildings": {
+            "precision": 0.5805,
+            "recall": 0.8947,
+            "f1": 0.7041,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.9976,
+            "recall": 0.5905,
+            "f1": 0.7419,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.6437,
+            "recall": 0.9322,
+            "f1": 0.7615,
+            "support": 531
+          },
+          "water": {
+            "precision": 0.4889,
+            "recall": 0.3438,
+            "f1": 0.4037,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            119,
+            0,
+            1,
+            13
+          ],
+          [
+            55,
+            421,
+            231,
+            6
+          ],
+          [
+            31,
+            1,
+            495,
+            4
+          ],
+          [
+            0,
+            0,
+            42,
+            22
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.8214,
+        "macro_f1": 0.8373,
+        "kappa": 0.6237,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 1.0,
+            "recall": 0.7727,
+            "f1": 0.8718,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.4706,
+            "recall": 1.0,
+            "f1": 0.64,
+            "support": 24
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            102,
+            27,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            12
+          ]
+        ]
+      },
+      "map": {
+        "n": 11072,
+        "accuracy": 0.5526,
+        "macro_f1": 0.4114,
+        "kappa": 0.3206,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0726,
+            "recall": 0.8844,
+            "f1": 0.1342,
+            "support": 173
+          },
+          "plane": {
+            "precision": 0.9868,
+            "recall": 0.4342,
+            "f1": 0.6031,
+            "support": 7554
+          },
+          "trees": {
+            "precision": 0.5072,
+            "recall": 0.8094,
+            "f1": 0.6236,
+            "support": 3196
+          },
+          "water": {
+            "precision": 0.1818,
+            "recall": 0.6577,
+            "f1": 0.2849,
+            "support": 149
+          }
+        },
+        "confusion_matrix": [
+          [
+            153,
+            0,
+            1,
+            19
+          ],
+          [
+            1502,
+            3280,
+            2462,
+            310
+          ],
+          [
+            453,
+            44,
+            2587,
+            112
+          ],
+          [
+            0,
+            0,
+            51,
+            98
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "CNN v3",
+    "features": "legacy",
+    "labels": "auto",
+    "seed": 0,
+    "epochs_run": 48,
+    "train_time_s": 1257.4,
+    "n_train": 10709,
+    "n_val": 2137,
+    "train_accuracy": 0.9187,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.5096,
+        "macro_f1": 0.4467,
+        "kappa": 0.2657,
+        "per_class": {
+          "buildings": {
+            "precision": 0.8462,
+            "recall": 0.1594,
+            "f1": 0.2683,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.4808,
+            "recall": 0.9398,
+            "f1": 0.6361,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.4462,
+            "recall": 0.2522,
+            "f1": 0.3222,
+            "support": 115
+          },
+          "water": {
+            "precision": 0.7778,
+            "recall": 0.4375,
+            "f1": 0.56,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            11,
+            46,
+            12,
+            0
+          ],
+          [
+            0,
+            125,
+            7,
+            1
+          ],
+          [
+            0,
+            81,
+            29,
+            5
+          ],
+          [
+            2,
+            8,
+            17,
+            21
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.8973,
+        "macro_f1": 0.9004,
+        "kappa": 0.8322,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9291,
+            "recall": 0.985,
+            "f1": 0.9562,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.8949,
+            "recall": 0.9074,
+            "f1": 0.9011,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.9064,
+            "recall": 0.8569,
+            "f1": 0.8809,
+            "support": 531
+          },
+          "water": {
+            "precision": 0.8,
+            "recall": 0.9375,
+            "f1": 0.8633,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            131,
+            1,
+            1,
+            0
+          ],
+          [
+            5,
+            647,
+            46,
+            15
+          ],
+          [
+            4,
+            72,
+            455,
+            0
+          ],
+          [
+            1,
+            3,
+            0,
+            60
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.9048,
+        "macro_f1": 0.8507,
+        "kappa": 0.7275,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 0.9328,
+            "recall": 0.947,
+            "f1": 0.9398,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.7273,
+            "recall": 0.6667,
+            "f1": 0.6957,
+            "support": 24
+          },
+          "water": {
+            "precision": 0.9167,
+            "recall": 0.9167,
+            "f1": 0.9167,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            125,
+            6,
+            1
+          ],
+          [
+            0,
+            8,
+            16,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            11
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "CNN v3",
+    "features": "db3",
+    "labels": "auto",
+    "seed": 0,
+    "epochs_run": 39,
+    "train_time_s": 655.0,
+    "n_train": 10709,
+    "n_val": 2137,
+    "train_accuracy": 0.9752,
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.4904,
+        "macro_f1": 0.396,
+        "kappa": 0.2286,
+        "per_class": {
+          "buildings": {
+            "precision": 0.1429,
+            "recall": 0.0145,
+            "f1": 0.0263,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.4674,
+            "recall": 0.9699,
+            "f1": 0.6308,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.459,
+            "recall": 0.2435,
+            "f1": 0.3182,
+            "support": 115
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.4375,
+            "f1": 0.6087,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            1,
+            54,
+            14,
+            0
+          ],
+          [
+            0,
+            129,
+            4,
+            0
+          ],
+          [
+            0,
+            87,
+            28,
+            0
+          ],
+          [
+            6,
+            6,
+            15,
+            21
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.982,
+        "macro_f1": 0.9856,
+        "kappa": 0.9704,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9776,
+            "recall": 0.985,
+            "f1": 0.9813,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.9901,
+            "recall": 0.979,
+            "f1": 0.9845,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.9703,
+            "recall": 0.9831,
+            "f1": 0.9766,
+            "support": 531
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            131,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            698,
+            15,
+            0
+          ],
+          [
+            3,
+            6,
+            522,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            64
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.9762,
+        "macro_f1": 0.956,
+        "kappa": 0.9353,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 1.0,
+            "recall": 0.9773,
+            "f1": 0.9885,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "support": 24
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            129,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            11
+          ]
+        ]
+      },
+      "map": {
+        "n": 11072,
+        "accuracy": 0.8993,
+        "macro_f1": 0.7838,
+        "kappa": 0.7892,
+        "per_class": {
+          "buildings": {
+            "precision": 0.3524,
+            "recall": 0.9595,
+            "f1": 0.5155,
+            "support": 173
+          },
+          "plane": {
+            "precision": 0.9693,
+            "recall": 0.9028,
+            "f1": 0.9349,
+            "support": 7554
+          },
+          "trees": {
+            "precision": 0.8404,
+            "recall": 0.8845,
+            "f1": 0.8619,
+            "support": 3196
+          },
+          "water": {
+            "precision": 0.7164,
+            "recall": 0.9664,
+            "f1": 0.8229,
+            "support": 149
+          }
+        },
+        "confusion_matrix": [
+          [
+            166,
+            4,
+            3,
+            0
+          ],
+          [
+            158,
+            6820,
+            533,
+            43
+          ],
+          [
+            144,
+            211,
+            2827,
+            14
+          ],
+          [
+            3,
+            1,
+            1,
+            144
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "model": "CNN v3",
+    "features": "db3",
+    "labels": "auto",
+    "seed": 0,
+    "epochs_run": 20,
+    "train_time_s": 498.1,
+    "n_train": 10709,
+    "n_val": 2137,
+    "train_accuracy": 0.9726,
+    "multires": true,
+    "initial_model": "sarman_v3.keras",
+    "test": {
+      "manual": {
+        "n": 365,
+        "accuracy": 0.5096,
+        "macro_f1": 0.4395,
+        "kappa": 0.2609,
+        "per_class": {
+          "buildings": {
+            "precision": 0.5,
+            "recall": 0.087,
+            "f1": 0.1481,
+            "support": 69
+          },
+          "plane": {
+            "precision": 0.4691,
+            "recall": 0.9699,
+            "f1": 0.6324,
+            "support": 133
+          },
+          "trees": {
+            "precision": 0.5091,
+            "recall": 0.2435,
+            "f1": 0.3294,
+            "support": 115
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.4792,
+            "f1": 0.6479,
+            "support": 48
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            52,
+            11,
+            0
+          ],
+          [
+            0,
+            129,
+            4,
+            0
+          ],
+          [
+            0,
+            87,
+            28,
+            0
+          ],
+          [
+            6,
+            7,
+            12,
+            23
+          ]
+        ]
+      },
+      "auto": {
+        "n": 1441,
+        "accuracy": 0.9792,
+        "macro_f1": 0.9825,
+        "kappa": 0.9659,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9701,
+            "recall": 0.9774,
+            "f1": 0.9738,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.9886,
+            "recall": 0.9762,
+            "f1": 0.9824,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.9666,
+            "recall": 0.9812,
+            "f1": 0.9738,
+            "support": 531
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            130,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            696,
+            17,
+            0
+          ],
+          [
+            4,
+            6,
+            521,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            64
+          ]
+        ]
+      },
+      "auto_30m": {
+        "n": 1441,
+        "accuracy": 0.9792,
+        "macro_f1": 0.9825,
+        "kappa": 0.9659,
+        "per_class": {
+          "buildings": {
+            "precision": 0.9701,
+            "recall": 0.9774,
+            "f1": 0.9738,
+            "support": 133
+          },
+          "plane": {
+            "precision": 0.9873,
+            "recall": 0.9776,
+            "f1": 0.9824,
+            "support": 713
+          },
+          "trees": {
+            "precision": 0.9683,
+            "recall": 0.9793,
+            "f1": 0.9738,
+            "support": 531
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 64
+          }
+        },
+        "confusion_matrix": [
+          [
+            130,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            697,
+            16,
+            0
+          ],
+          [
+            4,
+            7,
+            520,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            64
+          ]
+        ]
+      },
+      "consensus": {
+        "n": 168,
+        "accuracy": 0.9762,
+        "macro_f1": 0.956,
+        "kappa": 0.9353,
+        "per_class": {
+          "buildings": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "plane": {
+            "precision": 1.0,
+            "recall": 0.9773,
+            "f1": 0.9885,
+            "support": 132
+          },
+          "trees": {
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "support": 24
+          },
+          "water": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            129,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            11
+          ]
+        ]
+      },
+      "map": {
+        "n": 11072,
+        "accuracy": 0.886,
+        "macro_f1": 0.7616,
+        "kappa": 0.7647,
+        "per_class": {
+          "buildings": {
+            "precision": 0.2814,
+            "recall": 0.9595,
+            "f1": 0.4351,
+            "support": 173
+          },
+          "plane": {
+            "precision": 0.9672,
+            "recall": 0.8871,
+            "f1": 0.9254,
+            "support": 7554
+          },
+          "trees": {
+            "precision": 0.8336,
+            "recall": 0.8761,
+            "f1": 0.8543,
+            "support": 3196
+          },
+          "water": {
+            "precision": 0.7333,
+            "recall": 0.9597,
+            "f1": 0.8314,
+            "support": 149
+          }
+        },
+        "confusion_matrix": [
+          [
+            166,
+            5,
+            2,
+            0
+          ],
+          [
+            255,
+            6701,
+            556,
+            42
+          ],
+          [
+            167,
+            219,
+            2800,
+            10
+          ],
+          [
+            2,
+            3,
+            1,
+            143
+          ]
+        ]
+      }
+    }
+  }
+]

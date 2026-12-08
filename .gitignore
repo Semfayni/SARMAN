@@ -1,0 +1,34 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local data: downloads, caches, results, logs
+sar_data/
+training/cache/
+*.part
+*.log
+
+# Demo scene (1.7 GB): download with scripts/get_demo_scene.py
+images/*.tif
+images/*.tiff
+
+# Large outputs from the original research version
+combined_output_final*.jpg
+FULLMAP (pre patches).jpg
+
+# Personal files used only for the printed poster
+docs/poster/author_photo.png
+docs/poster/original_render.png
+
+# Credentials: never commit
+.streamlit/secrets.toml
+.netrc
+_netrc
+.env
+
+# OS
+.DS_Store
+Thumbs.db
