@@ -156,7 +156,7 @@ demo scene, the calibration metadata in `training/scene_meta/` and WorldCover ac
 ## Author
 
 **Vsevolod Pugach**, Polytechnic Lyceum of Igor Sikorsky Kyiv Polytechnic Institute, Kyiv, Ukraine.
-Presented at InventorUA, 2026.
+2nd Place, Junior Academy of Sciences of Ukraine (Kyiv), Aerophysics & Space Research · 3rd Place, InventorUA.
 
 ## Data and credits
 
