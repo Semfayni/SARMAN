@@ -5,10 +5,18 @@ from streamlit.testing.v1 import AppTest
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 
-def test_classification_and_exports(monkeypatch):
-    monkeypatch.setenv("SARMAN_TEST_PAGE", "classify")
+def test_map_page_classifies_on_first_visit(monkeypatch):
+    monkeypatch.setenv("SARMAN_TEST_PAGE", "map")
     at = AppTest.from_file(APP, default_timeout=180).run()
-    at.button[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert "cls" in at.session_state
+    assert len(at.get("download_button")) == 3
+
+
+def test_classification_and_exports(monkeypatch):
+    monkeypatch.setenv("SARMAN_TEST_PAGE", "map")
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    at.button(key="cls_run").click().run()
     assert not at.exception, [e.value for e in at.exception]
     result = at.session_state["cls"]["res"]
     assert result.valid.any()
@@ -30,7 +38,19 @@ def test_mixed_product_change_is_blocked(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=180).run()
     at.selectbox(key="chg_a").set_value(grd)
     at.selectbox(key="chg_b").set_value(rtc)
-    at.button[0].click().run()
+    at.button(key="chg_run").click().run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("сумісні" in w.value for w in at.warning)
     assert "chg" not in at.session_state
+
+
+def test_language_switch_keeps_scene_choice(monkeypatch):
+    monkeypatch.setenv("SARMAN_TEST_PAGE", "map")
+    at = AppTest.from_file(APP, default_timeout=180).run()
+    options = at.selectbox(key="cls_scene").options
+    chosen = at.selectbox(key="cls_scene").value
+    at.session_state["lang"] = "en"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.selectbox(key="cls_scene").options == options
+    assert at.selectbox(key="cls_scene").value == chosen

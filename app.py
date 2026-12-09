@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="SARMAN · Sentinel-1 SAR + CNN", page_icon="🛰️", layout="wide")
+st.set_page_config(page_title="SARMAN", layout="wide")
 
 import folium  # noqa: E402
 from streamlit_folium import st_folium  # noqa: E402
@@ -33,6 +34,11 @@ def lang() -> str:
 
 def T(key: str, **kw) -> str:
     return t(key, lang(), **kw)
+
+
+def num(n) -> str:
+    s = f"{int(n):,}"
+    return s.replace(",", "\u202f") if lang() == "ua" else s
 
 
 def km2() -> str:
@@ -67,14 +73,26 @@ def models() -> list[dict]:
 
 
 def model_label(card: dict) -> str:
-    acc = (card.get("metrics", {}).get("test", {}).get("auto", {}) or {}).get("accuracy")
-    return card["name"] + (f" · {acc * 100:.1f}%" if acc else "")
+    return card["name"]
 
 
 def scene_label(d: dict) -> str:
-    when = d["date"].strftime("%Y-%m-%d %H:%M") if d.get("date") else "—"
-    label = T("bundled") if d.get("label") == "bundled" else d.get("label", "")
-    return f"{when} UTC · {label} · {d['name'][:44]}"
+    """Language-neutral on purpose: Streamlit keeps the old option text if format_func output changes."""
+    name = d["name"]
+    when = d["date"].strftime("%Y-%m-%d %H:%M UTC") if d.get("date") else name[:44]
+    if name.startswith("S1") and "GRD" in name:
+        what = f"{name[:3]} GRD"
+    elif name.startswith("OPERA"):
+        track = re.search(r"_T(\d{3})_", name)
+        what = "OPERA RTC" + (f" T{track.group(1)}" if track else "")
+    else:
+        what = d.get("label") or name[:32]
+    return f"{when}, {what}"
+
+
+def lkey(name: str) -> str:
+    """Widget key for options whose text is translated, so a language switch builds a fresh widget."""
+    return f"{name}@{lang()}"
 
 
 def ago(dt: datetime) -> str:
@@ -86,11 +104,17 @@ def dir_label(direction: str) -> str:
     return {"Ascending": T("dir_asc"), "Descending": T("dir_desc")}.get(direction, direction)
 
 
-def legend_inline() -> str:
-    items = "".join(
-        f"<span style='display:inline-flex;align-items:center;gap:6px'><span style='width:12px;height:12px;"
-        f"border-radius:3px;background:{CLASS_INFO[c]['color']}'></span>{cname(c)}</span>" for c in CLASSES)
-    return f"<div style='display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 6px;color:#c9d4e3;font-size:.92rem'>{items}</div>"
+def page_head(title: str, sub: str = ""):
+    left, right = st.columns([6, 1], vertical_alignment="bottom")
+    left.title(title)
+    with right:
+        choice = st.segmented_control(T("language"), ["UA", "EN"], default=lang().upper(), key="lang_ctrl",
+                                      label_visibility="collapsed")
+    if choice and choice.lower() != lang():
+        st.session_state["lang"] = choice.lower()
+        st.rerun()
+    if sub:
+        html(ui.sub_html(sub))
 
 
 def asf_session():
@@ -127,7 +151,7 @@ def aoi_picker(key: str, allow_whole: bool = True, default: str | None = None):
         return ui.preset_label(o, lang())
 
     idx = opts.index(default) if default in opts else 0
-    sel = st.selectbox(T("area"), opts, index=idx, format_func=fmt, key=f"{key}_aoi")
+    sel = st.selectbox(T("area"), opts, index=idx, format_func=fmt, key=lkey(f"{key}_aoi"))
     if sel == "whole":
         return None
     if sel == "search":
@@ -230,124 +254,46 @@ def prepare_state(desc, scene, res, bbox):
     }
 
 
-def run_demo():
-    scenes = list_scenes()
-    desc = next((d for d in scenes if d.get("label") == "bundled"), scenes[0] if scenes else None)
-    cards = models()
-    if desc is None or not cards:
-        st.info(T("no_scenes"))
-        return
-    bbox = ui.PRESETS["kyiv"]["bbox"]
-    out = run_classification(desc, bbox, cards[0], PATCH)
-    if out:
-        prepare_state(desc, out[0], out[1], bbox)
-        st.switch_page(PAGES["classify"])
-
-
-def sidebar():
-    with st.sidebar:
-        html("<div class='sar-brand'>🛰️ SAR<span>MAN</span></div>")
-        st.caption(T("tagline"))
-        choice = st.segmented_control(T("language"), ["UA", "EN"], default="UA" if lang() == "ua" else "EN",
-                                      key="lang_ctrl")
-        if choice and choice.lower() != lang():
-            st.session_state["lang"] = choice.lower()
-            st.rerun()
-        st.divider()
-        st.markdown(f"**{T('edl_title')}**")
+def earthdata_login():
+    with st.expander(T("edl_title")):
         if st.session_state.get("edl_creds"):
-            st.success(T("edl_session_ok"), icon=":material/check_circle:")
+            st.success(T("edl_session_ok"))
         elif asf_client.has_netrc_login():
-            st.success(T("edl_netrc_ok"), icon=":material/check_circle:")
+            st.success(T("edl_netrc_ok"))
         else:
-            st.info(T("edl_missing"), icon=":material/info:")
-        with st.expander(T("edl_login"), icon=":material/login:"):
-            with st.form("edl"):
-                u = st.text_input(T("edl_user"))
-                p = st.text_input(T("edl_pass"), type="password")
-                tok = st.text_input(T("edl_token"), type="password")
-                if st.form_submit_button(T("edl_login")):
-                    st.session_state["edl_creds"] = {"token": tok} if tok else {"username": u, "password": p}
-                    st.session_state["asf_session"] = None
-                    if asf_session() is not None:
-                        st.rerun()
-            st.link_button(T("edl_register"), "https://urs.earthdata.nasa.gov/users/new")
-        st.divider()
-        try:
-            shown = DATA_DIR.relative_to(ROOT)
-        except ValueError:
-            shown = DATA_DIR
-        st.caption(f"{T('data_folder')}: `{shown}`", help=str(DATA_DIR))
-        st.caption(f"SARMAN v{__version__} · Sentinel-1 © ESA Copernicus · NASA ASF")
+            st.caption(T("edl_missing"))
+        with st.form("edl"):
+            u = st.text_input(T("edl_user"))
+            p = st.text_input(T("edl_pass"), type="password")
+            tok = st.text_input(T("edl_token"), type="password")
+            if st.form_submit_button(T("edl_login")):
+                st.session_state["edl_creds"] = {"token": tok} if tok else {"username": u, "password": p}
+                st.session_state["asf_session"] = None
+                if asf_session() is not None:
+                    st.rerun()
+        st.link_button(T("edl_register"), "https://urs.earthdata.nasa.gov/users/new")
 
 
-def page_home():
-    html(ui.hero_html(T("hero_eyebrow"), "SARMAN", T("hero_lead"), T("hero_chips").split("|")))
-    b1, b2, b3, _ = st.columns([1.25, 1.1, 1.0, 1.6], vertical_alignment="center")
-    if b1.button(T("home_demo"), type="primary", icon=":material/play_arrow:", help=T("home_demo_help"),
-                 use_container_width=True, key="home_demo"):
-        run_demo()
-    b2.page_link(PAGES["data"], label=T("home_search"), icon=":material/satellite_alt:")
-    b3.page_link(PAGES["model"], label=T("home_model"), icon=":material/monitoring:")
-    st.write("")
-
-    cards = models()
-    card = cards[0] if cards else {}
-    test = card.get("metrics", {}).get("test", {})
-    acc, acc_map = test.get("auto", {}).get("accuracy"), test.get("map", {}).get("accuracy")
-    seconds = map_evaluation().get(card.get("name", ""), {}).get("seconds")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(T("home_acc"), f"{acc * 100:.1f}%" if acc else "—", help=T("home_acc_help"))
-    c2.metric(T("home_map"), f"{acc_map * 100:.1f}%" if acc_map else "—", help=T("home_map_help"))
-    latest = latest_over_kyiv()
-    if latest:
-        name, start, platform, direction, track = latest[0]
-        c3.metric(T("home_latest"), ago(start), help=f"{name}\n{platform} · {dir_label(direction)} · track {track}")
-    else:
-        c3.metric(T("home_latest"), "—")
-    c4.metric(T("home_speed"), f"{seconds:.0f} {T('seconds')}" if seconds else "—", help=T("home_speed_help"))
-
-    sar_img = IMG_DIR / "kyiv_sar.png"
-    map_img = IMG_DIR / f"kyiv_{Path(card.get('path', 'x')).stem}.png"
-    if sar_img.exists() and map_img.exists():
-        st.subheader(T("home_showcase"))
-        a, b = st.columns(2, gap="medium")
-        with a.container(border=True):
-            st.image(str(sar_img), use_container_width=True)
-            st.caption(T("home_radar_cap"))
-        with b.container(border=True):
-            st.image(str(map_img), use_container_width=True)
-            html(legend_inline())
-            st.caption(T("home_map_cap"))
-
-    st.subheader(T("home_how"))
-    html(ui.steps_html([(T(f"step{i}_t"), T(f"step{i}")) for i in range(1, 6)]))
-
-    last = st.session_state.get("cls")
-    if last:
-        st.subheader(T("home_last"))
-        show_result_map(last, key="home_map", height=460)
-
-
-def page_data():
-    html(ui.page_title_html(T("data_title"), T("data_sub")))
+def page_scenes():
+    page_head(T("data_title"), T("data_sub"))
     left, right = st.columns([1, 2], gap="large")
-    with left, st.container(border=True):
+    with left:
         preset = st.selectbox(T("preset"), list(ui.PRESETS), format_func=lambda k: ui.preset_label(k, lang()),
-                              key="data_preset")
+                              key=lkey("data_preset"))
         st.caption(T("draw_hint"))
         today = date.today()
         d1, d2 = st.columns(2)
         start = d1.date_input(T("date_from"), today - timedelta(days=30), key="data_start")
         end = d2.date_input(T("date_to"), today, key="data_end")
-        product = st.radio(T("product"), ["GRD", "OPERA"], key="data_product",
+        product = st.radio(T("product"), ["GRD", "OPERA"], key=lkey("data_product"),
                            format_func=lambda p: T("product_grd") if p == "GRD" else T("product_opera"))
         direction = st.segmented_control(T("direction"), ["any", "ASCENDING", "DESCENDING"], default="any",
-                                         key="data_dir", format_func=lambda d: {"any": T("dir_any"),
+                                         key=lkey("data_dir"), format_func=lambda d: {"any": T("dir_any"),
                                                                                 "ASCENDING": T("dir_asc"),
                                                                                 "DESCENDING": T("dir_desc")}[d])
         direction = direction or "any"
-        go = st.button(T("search"), type="primary", icon=":material/search:", use_container_width=True)
+        go = st.button(T("search"), type="primary", width="stretch")
+        earthdata_login()
 
     drawn = st.session_state.get("data_drawn")
     bbox = tuple(drawn) if drawn else ui.PRESETS[preset]["bbox"]
@@ -378,7 +324,7 @@ def page_data():
             for r in res["records"][:60]:
                 color = ui.SERIES[0] if r.direction == "Ascending" else ui.SERIES[1]
                 ui.add_footprint(m, r.footprint["coordinates"][0], r.name, color=color, weight=1,
-                                 tooltip=f"{r.start:%Y-%m-%d %H:%M} · {r.platform} · T{r.track}")
+                                 tooltip=f"{r.start:%Y-%m-%d %H:%M}, {r.platform}, track {r.track}")
             if sel_rec is not None and sel_rec < len(res["records"]):
                 r = res["records"][sel_rec]
                 ui.add_footprint(m, r.footprint["coordinates"][0], "selected", color="#ffffff", weight=3)
@@ -406,7 +352,7 @@ def page_data():
     if passes:
         nxt = passes[0]
         c3.metric(T("next_pass"), f"{nxt['next']:%d.%m %H:%M} UTC",
-                  help=f"track {nxt['track']} · {dir_label(nxt['direction'])} · {nxt['interval_days']:.0f} d")
+                  help=f"track {nxt['track']}, {dir_label(nxt['direction'])}, every {nxt['interval_days']:.0f} d")
 
     tab_scenes, tab_time, tab_mon = st.tabs([T("tab_scenes"), T("tab_timeline"), T("tab_monitor")])
     with tab_scenes:
@@ -416,7 +362,7 @@ def page_data():
                                 "Scene": r.name} for r in recs])
             st.caption(T("select_row"))
             ev = st.dataframe(df, on_select="rerun", selection_mode="single-row", hide_index=True,
-                              use_container_width=True, key="data_table")
+                              width="stretch", key="data_table")
             rows = ev.selection.rows if ev and ev.selection else []
             if rows:
                 st.session_state["data_selected"] = rows[0]
@@ -428,12 +374,12 @@ def page_data():
                                 "Bursts": len(g["records"])} for g in groups])
             st.caption(T("select_row"))
             ev = st.dataframe(df, on_select="rerun", selection_mode="single-row", hide_index=True,
-                              use_container_width=True, key="opera_table")
+                              width="stretch", key="opera_table")
             rows = ev.selection.rows if ev and ev.selection else []
             if rows:
                 opera_details(groups[rows[0]], res["bbox"])
     with tab_time:
-        st.plotly_chart(ui.timeline(recs, lang()), use_container_width=True)
+        st.plotly_chart(ui.timeline(recs, lang()), width="stretch")
     with tab_mon:
         monitor_panel(res["bbox"], res["product"])
 
@@ -443,11 +389,11 @@ def scene_details(rec):
         c1, c2 = st.columns([1, 1], gap="large")
         with c1:
             st.markdown(f"**{rec.name}**")
-            st.write(f"{rec.start:%Y-%m-%d %H:%M:%S} UTC · {rec.platform} · {dir_label(rec.direction)} · "
-                     f"track {rec.track} · {rec.polarization} · {rec.size_mb:,.0f} MB")
+            st.write(f"{rec.start:%Y-%m-%d %H:%M:%S} UTC, {rec.platform}, {dir_label(rec.direction)}, "
+                     f"track {rec.track}, {rec.polarization}, {rec.size_mb:,.0f} MB")
             if (SCENES_DIR / f"{rec.name}.SAFE" / ".complete").exists():
-                st.success(T("dl_done"), icon=":material/check_circle:")
-            elif st.button(T("dl_grd"), icon=":material/download:", type="primary"):
+                st.success(T("dl_done"))
+            elif st.button(T("dl_grd"), type="primary"):
                 session = asf_session()
                 if session is None:
                     st.warning(T("need_login"))
@@ -455,20 +401,20 @@ def scene_details(rec):
                     bar = st.progress(0.0, text="…")
                     try:
                         asf_client.download_grd(rec, SCENES_DIR, session, progress_cb(bar))
-                        st.success(T("dl_done"), icon=":material/check_circle:")
+                        st.success(T("dl_done"))
                     except Exception as e:
                         st.error(f"Download failed: {e}")
         with c2:
             img = asf_client.fetch_quicklook(rec)
             if img:
-                st.image(img, caption=T("quicklook"), use_container_width=True)
+                st.image(img, caption=T("quicklook"), width="stretch")
 
 
 def opera_details(group, bbox):
     with st.container(border=True):
-        st.markdown(f"**{group['platform']} · track {group['track']} · {group['start']:%Y-%m-%d %H:%M} UTC**")
+        st.markdown(f"**{group['platform']}, track {group['track']}, {group['start']:%Y-%m-%d %H:%M} UTC**")
         st.caption(", ".join(r.name.split("_")[3] for r in group["records"]))
-        if st.button(T("dl_opera"), icon=":material/download:", type="primary"):
+        if st.button(T("dl_opera"), type="primary"):
             session = asf_session()
             if session is None:
                 st.warning(T("need_login"))
@@ -477,7 +423,7 @@ def opera_details(group, bbox):
             try:
                 asf_client.fetch_opera_aoi(group["records"], bbox, SCENES_DIR / "opera", session,
                                            progress=progress_cb(bar))
-                st.success(T("dl_done"), icon=":material/check_circle:")
+                st.success(T("dl_done"))
             except Exception as e:
                 st.error(f"OPERA: {e}")
 
@@ -500,19 +446,20 @@ def monitor_panel(bbox, product):
         first_run = not seen
         seen.update(r.name for r in recs)
         if new and not first_run:
-            st.toast(f"{T('monitor_new')} {new[0].start:%d.%m %H:%M} UTC", icon="🛰️")
+            st.toast(f"{T('monitor_new')}: {new[0].start:%d.%m %H:%M} UTC")
             st.session_state.setdefault("monitor_events", []).insert(0, (now, new[0].name))
-        st.write(f"{T('monitor_last')}: {now:%H:%M:%S} UTC · "
+        st.write(f"{T('monitor_last')}: {now:%H:%M:%S} UTC. "
                  + (f"{T('latest')}: {recs[0].start:%Y-%m-%d %H:%M} UTC ({ago(recs[0].start)})" if recs
                     else T("monitor_none")))
-        for when, name in st.session_state.get("monitor_events", [])[:5]:
-            st.write(f"• {when:%H:%M} — {name}")
+        events = st.session_state.get("monitor_events", [])[:5]
+        if events:
+            st.markdown("\n".join(f"- {when:%H:%M} {name}" for when, name in events))
 
     if enabled:
         st.fragment(run_every=f"{int(minutes)}m")(check)()
 
 
-def show_result_map(state: dict, key: str, height: int = 600):
+def show_result_map(state: dict, key: str, height: int = 600, clickable: bool = False):
     m = ui.base_map(center=state["center"], zoom=10)
     ui.add_image(m, state["comp_geo"], state["bounds"], T("layer_sar"))
     alpha = int(255 * st.session_state.get("cls_opacity", 0.75))
@@ -523,61 +470,79 @@ def show_result_map(state: dict, key: str, height: int = 600):
     ui.add_legend(m, lang())
     folium.LayerControl(collapsed=True).add_to(m)
     m.fit_bounds(state["bounds"])
-    st_folium(m, height=height, use_container_width=True, key=key, returned_objects=[], pixelated=True)
+    out = st_folium(m, height=height, use_container_width=True, key=key,
+                    returned_objects=["last_clicked"] if clickable else [], pixelated=True)
+    return (out or {}).get("last_clicked") if clickable else None
 
 
-def page_classify():
-    html(ui.page_title_html(T("cls_title"), T("cls_sub")))
+def page_map():
+    page_head(T("map_title"), T("map_sub"))
     scenes = list_scenes()
     cards = models()
-    if not scenes:
+    if not scenes or not cards:
         st.info(T("no_scenes"))
+        st.page_link(PAGES["scenes"], label=T("go_scenes"))
         return
     with st.container(border=True):
-        c1, c2, c3, c4 = st.columns([3, 2, 2.2, 1.3])
+        c1, c2, c3, c4, c5 = st.columns([2.8, 1.8, 2.5, 1.4, 1.5], vertical_alignment="bottom")
         default = next((i for i, d in enumerate(scenes) if d.get("label") == "bundled"), 0)
         sidx = c1.selectbox(T("scene"), range(len(scenes)), index=default,
                             format_func=lambda i: scene_label(scenes[i]), key="cls_scene")
         with c2:
             bbox = aoi_picker("cls", default="kyiv")
         midx = c3.selectbox(T("model"), range(len(cards)), format_func=lambda i: model_label(cards[i]), key="cls_model")
-        stride = c4.radio(T("detail"), [PATCH, PATCH // 2], key="cls_stride",
-                          format_func=lambda s: T("detail_fast") if s == PATCH else T("detail_fine"))
-        run = st.button(T("classify"), type="primary", icon=":material/neurology:")
+        stride = c4.selectbox(T("detail"), [PATCH, PATCH // 2], key=lkey("cls_stride"),
+                              format_func=lambda s: T("detail_fast") if s == PATCH else T("detail_fine"))
+        run = c5.button(T("classify"), type="primary", width="stretch", key="cls_run")
 
     desc = scenes[sidx]
-    if run:
+    first_visit = "cls" not in st.session_state and not st.session_state.get("first_map_done")
+    if run or first_visit:
+        st.session_state["first_map_done"] = True
         out = run_classification(desc, bbox, cards[midx], stride)
         if out:
             prepare_state(desc, out[0], out[1], bbox)
+            st.session_state.pop("patch_pt", None)
 
     state = st.session_state.get("cls")
     if not state:
         return
     res, scene = state["res"], state["scene"]
     stats = res.stats()
-    html(ui.class_cards_html(stats, lang()))
-    st.caption(T("time_stats", n=f"{res.n_patches:,}", s=res.seconds) + f" · {res.model_name} · {res.source_name}")
+    html(ui.totals_html(stats, lang()))
+    st.caption(T("time_stats", n=num(res.n_patches), s=res.seconds) + f". {res.model_name}")
 
-    tab_map, tab_stats, tab_check, tab_patch, tab_exp = st.tabs(
-        [T("tab_map"), T("tab_stats"), T("tab_check"), T("tab_patches"), T("tab_export")])
-    with tab_map:
+    left, right = st.columns([1.75, 1], gap="large")
+    with left:
         s1, s2 = st.columns(2)
         s1.slider(T("opacity"), 0.0, 1.0, 0.75, 0.05, key="cls_opacity")
         s2.slider(T("low_conf"), 0.0, 0.9, 0.0, 0.05, key="min_conf")
-        show_result_map(state, key="cls_map")
+        click = show_result_map(state, key="cls_map", height=560, clickable=True)
+        if click and (click["lat"], click["lng"]) != st.session_state.get("cls_last_click"):
+            st.session_state["cls_last_click"] = (click["lat"], click["lng"])
+            st.session_state["patch_pt"] = (click["lat"], click["lng"])
+    with right:
+        st.subheader(T("inspect_title"))
+        pt = st.session_state.get("patch_pt")
+        if pt:
+            patch_panel(scene, cards, pt)
+        else:
+            st.caption(T("inspect_hint"))
+
+    tab_stats, tab_check, tab_patch, tab_exp = st.tabs(
+        [T("tab_stats"), T("tab_check"), T("tab_patches"), T("tab_export")])
     with tab_stats:
         a, b = st.columns(2, gap="large")
         with a:
             st.markdown(f"**{T('areas')}**")
-            st.plotly_chart(ui.area_bars(stats, lang()), use_container_width=True, key="area_bars")
+            st.plotly_chart(ui.area_bars(stats, lang()), width="stretch", key="area_bars")
         with b:
             conf = res.confidence
-            st.markdown(f"**{T('conf_title')}** · {T('conf_mean')}: {np.nanmean(conf) * 100:.1f}%")
-            st.plotly_chart(ui.confidence_hist(conf, lang()), use_container_width=True, key="conf_hist")
+            st.markdown(f"**{T('conf_title')}**. {T('conf_mean')}: {np.nanmean(conf) * 100:.1f}%")
+            st.plotly_chart(ui.confidence_hist(conf, lang()), width="stretch", key="conf_hist")
     with tab_check:
         st.caption(T("wc_intro"))
-        if st.button(T("wc_button"), icon=":material/public:"):
+        if st.button(T("wc_button"), key="wc_button"):
             with st.spinner("ESA WorldCover…"):
                 state["wc_frac"] = wc_cell_fractions(scene, res)
                 state["wc_geo"] = worldcover_grid(tuple(state["bbox_view"]), state["labels_geo"].shape)
@@ -590,13 +555,11 @@ def page_classify():
         st.caption(T("export_intro"))
         e1, e2, e3, _ = st.columns([1, 1, 1, 2])
         e1.download_button("GeoTIFF", class_map_geotiff(scene, res, state["bbox_view"]),
-                           file_name=f"sarman_{res.source_name[:40]}.tif", mime="image/tiff",
-                           icon=":material/map:", use_container_width=True)
+                           file_name=f"sarman_{res.source_name[:40]}.tif", mime="image/tiff", width="stretch")
         e2.download_button("PNG", ui.png_bytes(colorize(state["labels_geo"], 255)),
-                           file_name=f"sarman_{res.source_name[:40]}.png", mime="image/png",
-                           icon=":material/image:", use_container_width=True)
+                           file_name=f"sarman_{res.source_name[:40]}.png", mime="image/png", width="stretch")
         e3.download_button("CSV", stats_csv(res), file_name="sarman_stats.csv", mime="text/csv",
-                           icon=":material/table:", use_container_width=True)
+                           width="stretch")
 
 
 def wc_summary(frac, res):
@@ -605,21 +568,21 @@ def wc_summary(frac, res):
     lab = res.labels
     agree = (lab == major)[pure]
     c1, c2 = st.columns([1, 2], gap="large")
-    c1.metric(T("wc_compare"), f"{agree.mean() * 100:.1f}%" if agree.size else "—", help=T("wc_compare_help"))
+    c1.metric(T("wc_compare"), f"{agree.mean() * 100:.1f}%" if agree.size else "–", help=T("wc_compare_help"))
     rows = []
     for k, c in enumerate(CLASSES):
         m_ref, m_pred = pure & (major == k), pure & (lab == k)
         rows.append({T("class"): cname(c),
-                     "Recall": f"{(lab[m_ref] == k).mean() * 100:.0f}%" if m_ref.any() else "—",
-                     "Precision": f"{(major[m_pred] == k).mean() * 100:.0f}%" if m_pred.any() else "—",
+                     "Recall": f"{(lab[m_ref] == k).mean() * 100:.0f}%" if m_ref.any() else "–",
+                     "Precision": f"{(major[m_pred] == k).mean() * 100:.0f}%" if m_pred.any() else "–",
                      "n": int(m_ref.sum())})
-    c2.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    c2.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 
 
 def patch_gallery(scene, res, n: int = 18):
     from rasterio.windows import Window
 
-    if st.button(T("patches_more"), icon=":material/casino:", key="gallery_reroll"):
+    if st.button(T("patches_more"), key="gallery_reroll"):
         st.session_state["gallery_seed"] = int(st.session_state.get("gallery_seed", 0)) + 1
     rng = np.random.default_rng(int(st.session_state.get("gallery_seed", 0)))
     cells = np.argwhere(res.valid)
@@ -636,11 +599,11 @@ def patch_gallery(scene, res, n: int = 18):
             vv, vh = scene.read_dn(win)
             img = composite_from_dn(vv, vh)
         c = CLASSES[res.labels[i, j]]
-        cols[k % 6].image(ui.upscale(img, 160), caption=f"{cname(c)} · {res.confidence[i, j] * 100:.0f}%")
+        cols[k % 6].image(ui.upscale(img, 160), caption=f"{cname(c)}, {res.confidence[i, j] * 100:.0f}%")
 
 
 def page_change():
-    html(ui.page_title_html(T("chg_title"), T("chg_sub")))
+    page_head(T("chg_title"), T("chg_sub"))
     scenes = list_scenes()
     cards = models()
     if len(scenes) < 2:
@@ -656,7 +619,7 @@ def page_change():
         with c3:
             bbox = aoi_picker("chg", allow_whole=False, default="search" if st.session_state.get("aoi") else "kyiv")
         midx = c4.selectbox(T("model"), range(len(cards)), format_func=lambda i: model_label(cards[i]), key="chg_model")
-        run = c5.button(T("compare"), type="primary", icon=":material/compare_arrows:", use_container_width=True)
+        run = c5.button(T("compare"), type="primary", width="stretch", key="chg_run")
         st.caption(T("chg_note"))
 
     if run:
@@ -701,10 +664,12 @@ def page_change():
     chg = state["chg"]
     summ = chg.summary()
     da, db = state["dates"]
-    c1, c2, c3 = st.columns(3)
-    c1.metric(T("changed_area"), f"{summ['changed_km2']:,.1f} {km2()}")
-    c2.metric(T("changed_share"), f"{summ['changed_share'] * 100:.1f}%")
-    c3.metric(T("days_between"), f"{abs((db - da).days)} {T('days_unit')}" if da and db else "—")
+    html(ui.row_html([
+        {"label": T("changed_area"), "value": f"{summ['changed_km2']:,.1f}", "unit": km2()},
+        {"label": T("changed_share"), "value": f"{summ['changed_share'] * 100:.1f}%"},
+        {"label": T("days_between"), "value": f"{abs((db - da).days)}" if da and db else "–",
+         "unit": T("days_unit") if da and db else ""},
+    ]))
 
     left, right = st.columns([1.25, 1], gap="large")
     with left:
@@ -722,11 +687,12 @@ def page_change():
         st.markdown(f"**{T('transitions')}**")
         mat = chg.transitions()
         names = [cname(c) for c in CLASSES]
-        st.plotly_chart(ui.transition_heatmap(mat, lang()), use_container_width=True, key="chg_matrix")
+        st.plotly_chart(ui.transition_heatmap(mat, lang()), width="stretch", key="chg_matrix")
         st.markdown(f"**{T('top_changes')}**")
         pairs = [(mat[i, j], i, j) for i in range(4) for j in range(4) if i != j and mat[i, j] > 0]
-        for v, i, j in sorted(pairs, reverse=True)[:5]:
-            st.write(f"• {names[i]} → {names[j]}: **{v:,.1f} {km2()}**")
+        top = sorted(pairs, reverse=True)[:5]
+        if top:
+            st.markdown("\n".join(f"- {names[i]} → {names[j]}: **{v:,.1f} {km2()}**" for v, i, j in top))
 
     bbox = state["bbox"]
     m = ui.base_map(center=((bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2), zoom=10)
@@ -740,75 +706,9 @@ def page_change():
     st_folium(m, height=520, use_container_width=True, key="chg_map", returned_objects=[], pixelated=True)
 
 
-def page_patch():
+def patch_panel(scene, cards, pt):
     from rasterio.windows import Window
 
-    html(ui.page_title_html(T("patch_title"), T("patch_sub")))
-    scenes = list_scenes()
-    cards = models()
-    if not scenes:
-        st.info(T("no_scenes"))
-        return
-    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
-    default = next((i for i, d in enumerate(scenes) if d.get("label") == "bundled"), 0)
-    sidx = c1.selectbox(T("scene"), range(len(scenes)), index=default, format_func=lambda i: scene_label(scenes[i]),
-                        key="patch_scene")
-    desc = scenes[sidx]
-    key = desc_key(desc)
-    scene = get_scene(key)
-    full = scene.full_window()
-    vv, vh, f, comp = scene_thumbnail(key, (full.col_off, full.row_off, full.width, full.height), 1200)
-    view = window_bbox(scene, full)
-    LON, LAT, bounds, _ = common_grid(view, 1000)
-    comp_rgba = np.dstack([comp, np.where(np.isnan(vv), 0, 255).astype(np.uint8)])
-    comp_geo = sample_on_grid(scene, comp_rgba, full, f, LON, LAT)
-
-    if c2.button(T("patch_random"), icon=":material/casino:", use_container_width=True):
-        rng = np.random.default_rng()
-        for _ in range(50):
-            r, c = rng.integers(0, scene.height - PATCH), rng.integers(0, scene.width - PATCH)
-            if np.isfinite(vv[min(int(r // f), vv.shape[0] - 1), min(int(c // f), vv.shape[1] - 1)]):
-                break
-        lon, lat = scene.to_lonlat(np.array([r + PATCH / 2]), np.array([c + PATCH / 2]))
-        st.session_state["patch_pt"] = (float(lat[0]), float(lon[0]))
-
-    left, right = st.columns([1.4, 1], gap="large")
-    with left:
-        m = ui.base_map(center=((view[1] + view[3]) / 2, (view[0] + view[2]) / 2), zoom=9)
-        ui.add_image(m, comp_geo, bounds, T("layer_sar"))
-        pt = st.session_state.get("patch_pt")
-        if pt:
-            folium.CircleMarker(pt, radius=8, color="#ffffff", weight=3, fill=False).add_to(m)
-        m.fit_bounds(bounds)
-        state = st_folium(m, height=560, use_container_width=True, key="patch_map", returned_objects=["last_clicked"])
-        click = (state or {}).get("last_clicked")
-        if click and (click["lat"], click["lng"]) != st.session_state.get("patch_last_click"):
-            st.session_state["patch_last_click"] = (click["lat"], click["lng"])
-            st.session_state["patch_pt"] = (click["lat"], click["lng"])
-            st.rerun()
-
-    with right:
-        pt = st.session_state.get("patch_pt")
-        if not pt:
-            st.info(T("patch_pick"), icon=":material/touch_app:")
-        else:
-            patch_panel(scene, cards, pt, Window)
-
-    with st.expander(T("patch_upload"), icon=":material/upload:"):
-        up = st.file_uploader("JPEG", type=["jpg", "jpeg", "png"], key="patch_up")
-        if up:
-            from PIL import Image
-
-            img = np.asarray(Image.open(up).convert("RGB").resize((PATCH, PATCH)))
-            legacy = [cd for cd in cards if cd["input"]["features"] == "legacy"]
-            if legacy:
-                p = get_classifier(legacy[0]["path"]).classify_patch_image(img)
-                cc1, cc2 = st.columns([1, 2])
-                cc1.image(ui.upscale(img, 192))
-                cc2.plotly_chart(ui.prob_bars({legacy[0]["name"]: p}, lang()), use_container_width=True)
-
-
-def patch_panel(scene, cards, pt, Window):
     r, c = scene.to_rowcol(np.array([pt[1]]), np.array([pt[0]]))
     if not np.isfinite(r[0]):
         st.warning(T("outside"))
@@ -822,15 +722,14 @@ def patch_panel(scene, cards, pt, Window):
         pvv, pvh = scene.read_dn(win)
         img = composite_from_dn(pvv, pvh)
     ground_m = PATCH * scene.pixel_size_m()
-    with st.container(border=True):
-        a, b = st.columns([1, 1.3], gap="medium")
-        a.image(ui.upscale(img, 256), use_container_width=True)
-        with b:
-            st.markdown(f"**{pt[0]:.4f}° N, {pt[1]:.4f}° E**")
-            st.caption(f"64×64 px = {ground_m:.0f}×{ground_m:.0f} m")
-            if getattr(scene, "calibrated", False):
-                mv, mh = lin_to_db(np.nanmean(pvv)), lin_to_db(np.nanmean(pvh))
-                st.markdown(f"{T('patch_values')}:  \nγ⁰ VV **{mv:.1f} dB** · VH **{mh:.1f} dB** · VH/VV **{mh - mv:.1f} dB**")
+    a, b = st.columns([1, 1.2], gap="medium")
+    a.image(ui.upscale(img, 256), width="stretch")
+    with b:
+        st.markdown(f"**{pt[0]:.4f}° N, {pt[1]:.4f}° E**")
+        st.caption(f"64 × 64 px = {ground_m:.0f} × {ground_m:.0f} m")
+        if getattr(scene, "calibrated", False):
+            mv, mh = lin_to_db(np.nanmean(pvv)), lin_to_db(np.nanmean(pvh))
+            st.markdown(f"{T('patch_values')}:  \nVV **{mv:.1f} dB**  \nVH **{mh:.1f} dB**  \nVH/VV **{mh - mv:.1f} dB**")
     shown = [cards[0]] + [cd for cd in cards[1:] if cd["input"]["features"] == "legacy"][:1]
     probs = {}
     for card in shown:
@@ -838,14 +737,14 @@ def patch_panel(scene, cards, pt, Window):
         x, _ = clf.features_for_strip(scene, win, [(0, 0)])
         probs[card["name"].replace("SARMAN-CNN ", "")] = clf.predict(x)[0]
     best = CLASSES[int(np.argmax(next(iter(probs.values()))))]
-    st.markdown(f"**{T('probs')}** · {cname(best)}")
-    st.plotly_chart(ui.prob_bars(probs, lang()), use_container_width=True, key="patch_probs")
+    st.markdown(f"**{T('probs')}**: {cname(best)}")
+    st.plotly_chart(ui.prob_bars(probs, lang()), width="stretch", key="patch_probs")
     try:
         gr = (np.arange(8) + 0.5) * 8
         R, C = np.meshgrid(r0 + gr, c0 + gr, indexing="ij")
         lon, lat = scene.to_lonlat(R.ravel(), C.ravel())
         names = pd.Series([wc.WC_NAMES.get(int(x), str(x)) for x in wc.sample_points(lon, lat)]).value_counts(normalize=True)
-        st.caption(f"{T('wc_patch')}: " + " · ".join(f"{k} {v * 100:.0f}%" for k, v in names.items()))
+        st.caption(f"{T('wc_patch')}: " + ", ".join(f"{k} {v * 100:.0f}%" for k, v in names.items()))
     except Exception:
         pass
 
@@ -868,15 +767,15 @@ def experiment_label(r: dict) -> str:
     if r["model"].startswith("Original"):
         return "Початкова модель v2" if ua else "Initial model v2"
     if r["model"].startswith("Random Forest"):
-        return f"Random Forest · {labels.get(r['labels'], r['labels'])}"
+        return f"Random Forest, {labels.get(r['labels'], r['labels'])}"
     name = "CNN v2" if r["model"] == "CNN v2" else "CNN v3"
-    star = " ★" if r.get("multires") else ""
-    res = " · 10+30 м" if r.get("multires") and ua else (" · 10+30 m" if r.get("multires") else "")
-    return f"{name} · {feats.get(r['features'], r['features'])} · {labels.get(r['labels'], r['labels'])}{res}{star}"
+    res = ", 10+30 м" if r.get("multires") and ua else (", 10+30 m" if r.get("multires") else "")
+    default = f" ({T('default_model')})" if r.get("multires") else ""
+    return f"{name}, {feats.get(r['features'], r['features'])}, {labels.get(r['labels'], r['labels'])}{res}{default}"
 
 
 def page_model():
-    html(ui.page_title_html(T("model_title"), T("model_sub")))
+    page_head(T("model_title"), T("model_sub"))
     cards = models()
     if not cards:
         st.warning("models/ is empty")
@@ -886,35 +785,48 @@ def page_model():
     mt = card.get("metrics", {})
     test = mt.get("test", {})
     main = test.get("auto") or test.get("manual") or {}
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(T("acc_auto"), f"{main['accuracy'] * 100:.1f}%" if main else "—", help=T("home_acc_help"))
+
+    def pct(key):
+        v = test.get(key, {}).get("accuracy")
+        return f"{v * 100:.1f}%" if v is not None else "–"
+
+    def n(key):
+        return num(test.get(key, {}).get("n", 0))
+
+    figs = [{"label": T("fig_auto"), "value": pct("auto"), "sub": T("fig_n", n=n("auto"))}]
     if "auto_30m" in test:
-        c2.metric(T("coarse_test"), f"{test['auto_30m']['accuracy'] * 100:.1f}%", help=T("coarse_help"))
-    else:
-        c2.metric(T("kappa"), f"{main.get('kappa', 0):.3f}" if main else "—")
-    c3.metric(T("macro_f1"), f"{main.get('macro_f1', 0):.3f}" if main else "—")
-    c4.metric(T("n_train"), f"{mt['n_train']:,}" if mt.get("n_train") else "—")
+        figs.append({"label": T("fig_30m"), "value": pct("auto_30m"), "sub": T("fig_n", n=n("auto_30m"))})
+    if "map" in test:
+        figs.append({"label": T("fig_map"), "value": pct("map"), "sub": T("fig_cells", n=n("map"))})
+    if "manual" in test:
+        sub = T("fig_n", n=n("manual"))
+        if "consensus" in test:
+            sub = T("fig_manual_sub", n=n("manual"), k=n("consensus"), c=pct("consensus"))
+        figs.append({"label": T("fig_manual"), "value": pct("manual"), "sub": sub})
+    html(ui.row_html(figs))
+    st.caption(T("fig_note"))
 
     if main:
         left, right = st.columns([1.1, 1], gap="large")
         with left:
             st.markdown(f"**{T('cm')}**")
-            st.plotly_chart(ui.confusion_heatmap(main["confusion_matrix"], lang()), use_container_width=True)
+            st.plotly_chart(ui.confusion_heatmap(main["confusion_matrix"], lang()), width="stretch")
         with right:
             st.markdown(f"**{T('per_class')}**")
             rows = [{T("class"): cname(c), "Precision": f"{v['precision'] * 100:.1f}%",
                      "Recall": f"{v['recall'] * 100:.1f}%", "F1": f"{v['f1']:.3f}", "n": v["support"]}
                     for c, v in main["per_class"].items()]
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
             hist = card.get("training", {}).get("history")
             if hist:
                 st.markdown(f"**{T('curves')}**")
                 st.plotly_chart(ui.curves(hist, [("loss", "train"), ("val_loss", "validation")]),
-                                use_container_width=True)
+                                width="stretch")
 
     st.subheader(T("method_title"))
-    html(ui.info_cards_html([(T("method_split_t"), T("method_split")), (T("method_labels_t"), T("method_labels")),
-                             (T("method_phys_t"), T("method_phys")), (T("method_res_t"), T("method_res"))]))
+    m1, m2 = st.columns(2, gap="large")
+    for col, key in zip([m1, m2, m1, m2], ["split", "labels", "phys", "res"]):
+        col.markdown(f"**{T(f'method_{key}_t')}**  \n{T(f'method_{key}')}")
 
     exps = load_experiments()
     if exps:
@@ -925,7 +837,7 @@ def page_model():
         series = [("auto", T("exp_auto")), ("consensus", T("exp_consensus"))]
         if any(r["map"] for r in rows):
             series.append(("map", T("exp_map")))
-        st.plotly_chart(ui.experiments_bars(rows, series), use_container_width=True)
+        st.plotly_chart(ui.experiments_bars(rows, series), width="stretch")
         st.caption(T("exp_help"))
 
     ds = dataset_summary()
@@ -940,12 +852,22 @@ def page_model():
                                        marker=dict(size=4, color=ui.SERIES[k])))
         fig.update_yaxes(scaleanchor="x", scaleratio=1 / np.cos(np.radians(50.6)), title="lat")
         fig.update_xaxes(title="lon")
-        st.plotly_chart(ui._layout(fig, height=440), use_container_width=True)
+        st.plotly_chart(ui._layout(fig, height=440), width="stretch")
 
 
 def page_about():
     ua = lang() == "ua"
-    html(ui.page_title_html(T("about_title"), T("tagline")))
+    page_head(T("about_title"), T("tagline"))
+    cards = models()
+    stem = Path(cards[0].get("path", "x")).stem if cards else "x"
+    sar_img, map_img = IMG_DIR / "kyiv_sar.png", IMG_DIR / f"kyiv_{stem}.png"
+    if sar_img.exists() and map_img.exists():
+        a, b = st.columns(2, gap="medium")
+        a.image(str(sar_img), width="stretch", caption=T("home_radar_cap"))
+        b.image(str(map_img), width="stretch", caption=T("home_map_cap"))
+        html(ui.legend_html(lang()))
+    st.subheader(T("home_how"))
+    html(ui.steps_html([(T(f"step{i}_t"), T(f"step{i}")) for i in range(1, 6)]))
     st.markdown(ABOUT_UA if ua else ABOUT_EN)
     ds = dataset_summary()
     if ds is not None:
@@ -955,8 +877,13 @@ def page_about():
                    if ua else
                    "Mean γ⁰ VV and VH of homogeneous patches in the Kyiv region (November 2025). Water is dark in both "
                    "channels, forest has strong volume scattering in VH, built-up areas are brightest (double bounce).")
-        st.plotly_chart(ui.signature_scatter(ds["vv_db"], ds["vh_db"], ds["y"], lang()), use_container_width=True)
+        st.plotly_chart(ui.signature_scatter(ds["vv_db"], ds["vh_db"], ds["y"], lang()), width="stretch")
     st.markdown(CREDITS)
+    try:
+        shown = DATA_DIR.relative_to(ROOT)
+    except ValueError:
+        shown = DATA_DIR
+    st.caption(f"{T('version')} {__version__}. {T('data_folder')}: {shown}")
 
 
 ABOUT_UA = """
@@ -1001,28 +928,25 @@ microwaves, so it sees through clouds and smoke and works at night.
 
 CREDITS = """
 ---
-**Дані / Data:** Copernicus Sentinel-1 (ESA), доступ через ASF DAAC / NASA Earthdata · OPERA RTC-S1 (NASA JPL) ·
-ESA WorldCover 2021 (CC BY 4.0) · basemaps © Esri, © OpenStreetMap contributors.
-**Автор / Author:** Пугач Всеволод, Політехнічний ліцей НТУУ «КПІ» · [GitHub](https://github.com/Semfayni/SARMAN) ·
-NASA Space Apps 2025 challenge *Through the Radar Looking Glass*.
+**Дані / Data:** Copernicus Sentinel-1 (ESA), via ASF DAAC and NASA Earthdata. OPERA RTC-S1 (NASA JPL).
+ESA WorldCover 2021 (CC BY 4.0). Basemaps © Esri, © OpenStreetMap contributors.
+
+**Автор / Author:** Пугач Всеволод, Політехнічний ліцей НТУУ «КПІ». [GitHub](https://github.com/Semfayni/SARMAN)
 """
 
 
 PAGES = {
-    "home": st.Page(page_home, title=T("nav_home"), icon=":material/home:", default=True),
-    "data": st.Page(page_data, title=T("nav_data"), icon=":material/satellite_alt:", url_path="data"),
-    "classify": st.Page(page_classify, title=T("nav_classify"), icon=":material/map:", url_path="classify"),
-    "change": st.Page(page_change, title=T("nav_change"), icon=":material/compare:", url_path="change"),
-    "patch": st.Page(page_patch, title=T("nav_patch"), icon=":material/grid_view:", url_path="patch"),
-    "model": st.Page(page_model, title=T("nav_model"), icon=":material/monitoring:", url_path="model"),
-    "about": st.Page(page_about, title=T("nav_about"), icon=":material/info:", url_path="about"),
+    "map": st.Page(page_map, title=T("nav_map"), default=True),
+    "change": st.Page(page_change, title=T("nav_change"), url_path="change"),
+    "scenes": st.Page(page_scenes, title=T("nav_scenes"), url_path="scenes"),
+    "model": st.Page(page_model, title=T("nav_model"), url_path="model"),
+    "about": st.Page(page_about, title=T("nav_about"), url_path="about"),
 }
 
 ui.inject_css()
-sidebar()
 _test_page = os.environ.get("SARMAN_TEST_PAGE")
 if _test_page:
-    {"home": page_home, "data": page_data, "classify": page_classify, "change": page_change, "patch": page_patch,
-     "model": page_model, "about": page_about}[_test_page]()
+    {"map": page_map, "change": page_change, "scenes": page_scenes, "model": page_model,
+     "about": page_about}[_test_page]()
 else:
     st.navigation(list(PAGES.values()), position="top").run()

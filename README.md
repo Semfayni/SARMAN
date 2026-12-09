@@ -69,19 +69,20 @@ on pure patches), is in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). The limits a
 
 ## The app
 
-![SARMAN classification page: Kyiv map with class areas](docs/img/readme/app_classification.jpg)
+![SARMAN map page: a Kyiv land-cover map, class areas, and one patch with its class probabilities](docs/img/readme/app_classification.jpg)
 
-A Streamlit app with Ukrainian and English interfaces:
+A Streamlit app in Ukrainian and English. It opens on the bundled Kyiv scene, already classified.
 
-- **Satellite data:** search Sentinel-1 GRD and OPERA RTC acquisitions over any area, see
-  footprints, the latest pass and an estimate of the next one, and download scenes.
-- **Classification:** classify a scene or area, show it on a satellite basemap, compare it with
-  ESA WorldCover, and export GeoTIFF / PNG / CSV.
+- **Map:** classify a scene or area, show it on a satellite basemap, click any point to see that
+  640 m patch and the model's class probabilities, compare with ESA WorldCover, and export
+  GeoTIFF, PNG or CSV.
 - **Changes:** compare two dates of the same orbit track, with guards against mismatched
   products.
-- **Patch test:** inspect one location and the model's class probabilities.
-- **Model:** metrics, confusion matrices, the spatial split map and the model history.
-- **Monitoring:** watch the ASF catalogue and process new passes automatically.
+- **Scenes:** search Sentinel-1 GRD and OPERA RTC acquisitions over any area, see footprints,
+  the latest pass and an estimate of the next one, download scenes, and watch the ASF catalogue
+  for new passes.
+- **Model:** test results, confusion matrix, the spatial split map and the model history.
+- **About:** how the pipeline works and why radar sees land cover.
 
 ## Run it
 

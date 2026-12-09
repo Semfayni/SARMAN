@@ -9,8 +9,9 @@ from PIL import Image
 
 from .config import CLASS_INFO, CLASSES
 
-SERIES = ["#3987e5", "#d95926", "#199e70"]
-GRID = "rgba(128,128,128,0.18)"
+SERIES = ["#0e213d", "#a3263a", "#8a9bb3"]
+GRID = "rgba(21,24,28,0.08)"
+NAVY_SCALE = [[0, "#f4f5f7"], [0.5, "#8a9bb3"], [1, "#0e213d"]]
 
 BASEMAPS = {
     "Esri World Imagery": ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -32,52 +33,29 @@ PRESETS = {
 
 CSS = """
 <style>
-[data-testid="stMainBlockContainer"], .block-container {padding-top: 3.6rem; padding-bottom: 4rem; max-width: 1380px;}
-h1, h2, h3 {letter-spacing: -0.015em;}
-[data-testid="stSidebar"] {background: #0b0e14; border-right: 1px solid rgba(255,255,255,.06);}
-[data-testid="stMetric"] {background: #141a24; border: 1px solid rgba(255,255,255,.08); border-radius: 14px;
-  padding: 14px 18px 12px;}
-[data-testid="stMetricLabel"] p {color: #aab6c6; font-size: .86rem;}
-[data-testid="stMetricValue"] {font-weight: 700;}
-div[data-testid="stExpander"] details {border-radius: 12px;}
-button[data-baseweb="tab"] p {font-size: 0.98rem; font-weight: 600;}
-.stButton button[kind="primary"], .stDownloadButton button {border-radius: 10px; font-weight: 600;}
-.sar-hero {position: relative; overflow: hidden; border-radius: 22px; padding: 40px 44px 34px; margin-bottom: 20px;
-  border: 1px solid rgba(255,255,255,.08);
-  background: radial-gradient(900px 380px at 88% -25%, rgba(57,135,229,.50), transparent 62%),
-              radial-gradient(700px 300px at 0% 130%, rgba(25,158,112,.35), transparent 60%),
-              linear-gradient(135deg, #0f1b2d 0%, #0a101c 100%);}
-.sar-hero .eyebrow {text-transform: uppercase; letter-spacing: .16em; font-size: .78rem; color: #8fb8ff;
-  font-weight: 700; margin-bottom: 10px;}
-.sar-hero .title {font-size: 3.4rem; line-height: 1.02; font-weight: 800; letter-spacing: -.025em; margin: 0 0 10px;
-  background: linear-gradient(90deg, #ffffff 30%, #9cc7ff); -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;}
-.sar-hero .lead {font-size: 1.16rem; color: #c9d4e3; max-width: 820px; margin: 0 0 18px; line-height: 1.5;}
-.sar-chips span {display: inline-block; margin: 0 8px 8px 0; padding: 5px 13px; border-radius: 999px; font-size: .86rem;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #e6edf6;}
-.sar-page-title {margin: 0 0 4px; font-size: 2rem; font-weight: 750; letter-spacing: -.02em;}
-.sar-page-sub {color: #9aa7b8; margin: 0 0 18px; font-size: 1.02rem;}
-.sar-grid {display: grid; gap: 12px; margin: 4px 0 16px;}
-.sar-grid.c4 {grid-template-columns: repeat(4, minmax(0, 1fr));}
-.sar-grid.c5 {grid-template-columns: repeat(5, minmax(0, 1fr));}
-.sar-grid.c2 {grid-template-columns: repeat(2, minmax(0, 1fr));}
-.sar-card {position: relative; overflow: hidden; background: #141a24; border: 1px solid rgba(255,255,255,.08);
-  border-radius: 14px; padding: 15px 18px 14px;}
-.sar-card .bar {position: absolute; left: 0; top: 0; bottom: 0; width: 5px;}
-.sar-card .label {color: #aab6c6; font-size: .88rem; margin-bottom: 4px;}
-.sar-card .value {color: #f3f5f8; font-size: 1.7rem; font-weight: 700; line-height: 1.15;}
-.sar-card .value small {font-size: .95rem; font-weight: 500; color: #aab6c6; margin-left: 3px;}
-.sar-card .sub {color: #8d99aa; font-size: .86rem; margin-top: 2px;}
-.sar-step .num {display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-  border-radius: 9px; background: rgba(57,135,229,.18); color: #9cc7ff; font-weight: 700; margin-bottom: 10px;}
-.sar-step .head {color: #f3f5f8; font-weight: 700; margin-bottom: 4px;}
-.sar-step .text {color: #9aa7b8; font-size: .9rem; line-height: 1.45;}
-.sar-info h4 {margin: 0 0 6px; font-size: 1.05rem; color: #f3f5f8;}
-.sar-info p {margin: 0; color: #aab6c6; line-height: 1.55; font-size: .95rem;}
-.sar-brand {font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 2px;}
-.sar-brand span {color: #8fb8ff;}
-@media (max-width: 900px) {.sar-grid.c4, .sar-grid.c5 {grid-template-columns: repeat(2, minmax(0, 1fr));}
-  .sar-hero .title {font-size: 2.4rem;}}
+[data-testid="stMainBlockContainer"], .block-container {padding-top: 2.4rem; padding-bottom: 4rem; max-width: 1280px;}
+h1 {color: #0e213d; font-weight: 600 !important; letter-spacing: -0.01em;}
+h2, h3 {color: #0e213d; font-weight: 600 !important;}
+.sar-sub {color: #5b6168; font-size: 1.05rem; margin: -0.4rem 0 1.4rem; max-width: 52rem;}
+.sar-row {display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 0 24px;
+  border-top: 1px solid #e1e4e8; border-bottom: 1px solid #e1e4e8; margin: 6px 0 8px;}
+.sar-row > div {padding: 12px 0;}
+.sar-row .k {display: flex; align-items: center; gap: 8px; font-size: .9rem; color: #5b6168;}
+.sar-row .k i {display: inline-block; width: 11px; height: 11px; border-radius: 2px; flex: none;}
+.sar-row .v {font-family: "Source Serif", Georgia, serif; font-size: 1.9rem; font-weight: 600; color: #15181c; line-height: 1.25;}
+.sar-row .v small {font-family: "Source Sans", sans-serif; font-size: .95rem; font-weight: 400; color: #5b6168; margin-left: 4px;}
+.sar-row .s {font-size: .86rem; color: #5b6168; line-height: 1.4;}
+.sar-steps {list-style: none; margin: 4px 0 8px; padding: 0; counter-reset: step; max-width: 52rem;}
+.sar-steps li {counter-increment: step; display: grid; grid-template-columns: 40px 150px 1fr; gap: 12px; align-items: baseline;
+  padding: 12px 0; border-top: 1px solid #e1e4e8; color: #2f343a;}
+.sar-steps li:last-child {border-bottom: 1px solid #e1e4e8;}
+.sar-steps li::before {content: counter(step); font-family: "Source Serif", Georgia, serif; font-size: 1.5rem; color: #a3263a;}
+.sar-steps b {font-family: "Source Serif", Georgia, serif; font-size: 1.15rem; font-weight: 600; color: #0e213d;}
+.sar-legend {display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 6px; color: #2f343a; font-size: .92rem;}
+.sar-legend span {display: inline-flex; align-items: center; gap: 6px;}
+.sar-legend i {display: inline-block; width: 11px; height: 11px; border-radius: 2px;}
+@media (max-width: 900px) {.sar-row {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .sar-steps li {grid-template-columns: 32px 1fr;} .sar-steps li span {grid-column: 2;}}
 </style>
 """
 
@@ -92,43 +70,37 @@ def preset_label(key: str, lang: str) -> str:
     return PRESETS[key][lang]
 
 
-def hero_html(eyebrow: str, title: str, lead: str, chips: list[str]) -> str:
-    chips_html = "".join(f"<span>{escape(c)}</span>" for c in chips)
-    return (f"<div class='sar-hero'><div class='eyebrow'>{escape(eyebrow)}</div><div class='title'>{escape(title)}</div>"
-            f"<p class='lead'>{escape(lead)}</p><div class='sar-chips'>{chips_html}</div></div>")
+def sub_html(text: str) -> str:
+    return f"<p class='sar-sub'>{escape(text)}</p>"
 
 
-def page_title_html(title: str, subtitle: str = "") -> str:
-    sub = f"<p class='sar-page-sub'>{escape(subtitle)}</p>" if subtitle else ""
-    return f"<div class='sar-page-title'>{escape(title)}</div>{sub}"
-
-
-def cards_html(cards: list[dict], cols: int = 4) -> str:
+def row_html(items: list[dict]) -> str:
+    """A ruled row of figures: label, big value, small note. No boxes."""
     out = []
-    for c in cards:
-        bar = f"<div class='bar' style='background:{c['color']}'></div>" if c.get("color") else ""
-        unit = f"<small>{escape(c['unit'])}</small>" if c.get("unit") else ""
-        sub = f"<div class='sub'>{escape(c['sub'])}</div>" if c.get("sub") else ""
-        out.append(f"<div class='sar-card'>{bar}<div class='label'>{escape(c['label'])}</div>"
-                   f"<div class='value'>{escape(str(c['value']))}{unit}</div>{sub}</div>")
-    return f"<div class='sar-grid c{cols}'>{''.join(out)}</div>"
+    for it in items:
+        dot = f"<i style='background:{it['color']}'></i>" if it.get("color") else ""
+        unit = f"<small>{escape(it['unit'])}</small>" if it.get("unit") else ""
+        note = f"<div class='s'>{escape(it['sub'])}</div>" if it.get("sub") else ""
+        out.append(f"<div><div class='k'>{dot}{escape(it['label'])}</div>"
+                   f"<div class='v'>{escape(str(it['value']))}{unit}</div>{note}</div>")
+    return f"<div class='sar-row' style='--n:{len(items)}'>{''.join(out)}</div>"
 
 
-def class_cards_html(stats: list[dict], lang: str) -> str:
+def totals_html(stats: list[dict], lang: str) -> str:
     unit = "км²" if lang == "ua" else "km²"
-    return cards_html([{"label": CLASS_INFO[s["class"]][lang], "value": f"{s['area_km2']:,.1f}", "unit": unit,
-                        "sub": f"{s['share'] * 100:.1f}%", "color": CLASS_INFO[s["class"]]["color"]} for s in stats])
+    return row_html([{"label": CLASS_INFO[s["class"]][lang], "value": f"{s['area_km2']:,.1f}", "unit": unit,
+                      "sub": f"{s['share'] * 100:.1f}%", "color": CLASS_INFO[s["class"]]["color"]} for s in stats])
 
 
 def steps_html(steps: list[tuple[str, str]]) -> str:
-    out = [f"<div class='sar-card sar-step'><div class='num'>{i}</div><div class='head'>{escape(h)}</div>"
-           f"<div class='text'>{escape(txt)}</div></div>" for i, (h, txt) in enumerate(steps, start=1)]
-    return f"<div class='sar-grid c{len(steps)}'>{''.join(out)}</div>"
+    items = "".join(f"<li><b>{escape(h)}</b><span>{escape(txt)}</span></li>" for h, txt in steps)
+    return f"<ol class='sar-steps'>{items}</ol>"
 
 
-def info_cards_html(items: list[tuple[str, str]]) -> str:
-    out = [f"<div class='sar-card sar-info'><h4>{escape(h)}</h4><p>{escape(txt)}</p></div>" for h, txt in items]
-    return f"<div class='sar-grid c2'>{''.join(out)}</div>"
+def legend_html(lang: str) -> str:
+    items = "".join(f"<span><i style='background:{CLASS_INFO[c]['color']}'></i>{escape(CLASS_INFO[c][lang])}</span>"
+                    for c in CLASSES)
+    return f"<div class='sar-legend'>{items}</div>"
 
 
 def png_data_url(img: np.ndarray) -> str:
@@ -190,12 +162,12 @@ def add_legend(m, lang: str, title: str = ""):
 
     rows = "".join(
         f"<div style='display:flex;align-items:center;gap:8px;margin:2px 0'>"
-        f"<span style='width:12px;height:12px;border-radius:3px;background:{CLASS_INFO[c]['color']}'></span>"
+        f"<span style='width:12px;height:12px;border-radius:2px;background:{CLASS_INFO[c]['color']}'></span>"
         f"{escape(CLASS_INFO[c][lang])}</div>" for c in CLASSES)
-    head = f"<div style='font-weight:700;margin-bottom:4px'>{escape(title)}</div>" if title else ""
+    head = f"<div style='font-weight:600;margin-bottom:4px'>{escape(title)}</div>" if title else ""
     html = ("{% macro html(this, kwargs) %}<div style='position:absolute;right:12px;bottom:30px;z-index:9999;"
-            "background:rgba(14,17,23,.86);color:#f0efec;padding:9px 13px;border-radius:10px;"
-            "font:13px/1.45 -apple-system,Segoe UI,sans-serif;border:1px solid rgba(255,255,255,.12)'>"
+            "background:rgba(255,255,255,.95);color:#15181c;padding:9px 13px;border-radius:2px;"
+            "font:13px/1.45 -apple-system,'Segoe UI',Roboto,sans-serif;border:1px solid #e1e4e8'>"
             f"{head}{rows}</div>{{% endmacro %}}")
     legend = MacroElement()
     legend._template = Template(html)
@@ -227,7 +199,7 @@ def area_bars(stats: list[dict], lang: str):
     unit = "км²" if lang == "ua" else "km²"
     fig = go.Figure(go.Bar(
         x=[s["area_km2"] for s in stats], y=labels, orientation="h",
-        marker=dict(color=[CLASS_INFO[s["class"]]["color"] for s in stats], cornerradius=4),
+        marker=dict(color=[CLASS_INFO[s["class"]]["color"] for s in stats]),
         width=0.55, text=[f"{s['share'] * 100:.1f}%" for s in stats], textposition="outside",
         hovertemplate="%{y}: %{x:,.1f} " + unit + "<extra></extra>", cliponaxis=False))
     fig.update_yaxes(autorange="reversed")
@@ -240,7 +212,7 @@ def confidence_hist(conf: np.ndarray, lang: str):
 
     vals = conf[np.isfinite(conf)] * 100
     fig = go.Figure(go.Histogram(x=vals, xbins=dict(start=25, end=100, size=5),
-                                 marker=dict(color=SERIES[0], line=dict(width=1, color="rgba(14,17,23,0.9)")),
+                                 marker=dict(color=SERIES[0], line=dict(width=1, color="#ffffff")),
                                  hovertemplate="%{x}%: %{y}<extra></extra>"))
     fig.update_xaxes(ticksuffix="%", title="впевненість моделі" if lang == "ua" else "model confidence")
     fig.update_yaxes(title="клітинок" if lang == "ua" else "cells")
@@ -258,7 +230,7 @@ def confusion_heatmap(cm, lang: str):
     text = [[f"{share[i, j] * 100:.0f}%" for j in range(len(CLASSES))] for i in range(len(CLASSES))]
     fig = go.Figure(go.Heatmap(
         z=share, x=names, y=names, text=text, texttemplate="%{text}", zmin=0, zmax=1,
-        colorscale=[[0, "#cde2fb"], [0.5, "#3987e5"], [1, "#0d366b"]], showscale=False,
+        colorscale=NAVY_SCALE, showscale=False,
         customdata=cm, hovertemplate="%{y} → %{x}<br>%{customdata:.0f} patches (%{text})<extra></extra>",
         xgap=2, ygap=2))
     fig.update_yaxes(autorange="reversed")
@@ -275,7 +247,7 @@ def transition_heatmap(mat, lang: str):
     unit = "км²" if lang == "ua" else "km²"
     fig = go.Figure(go.Heatmap(
         z=np.log1p(mat), x=names, y=names, text=[[f"{v:,.1f}" for v in row] for row in mat], texttemplate="%{text}",
-        colorscale=[[0, "#cde2fb"], [0.5, "#3987e5"], [1, "#0d366b"]], showscale=False, xgap=2, ygap=2,
+        colorscale=NAVY_SCALE, showscale=False, xgap=2, ygap=2,
         customdata=mat, hovertemplate="%{y} → %{x}: %{customdata:,.1f} " + unit + "<extra></extra>"))
     fig.update_yaxes(autorange="reversed")
     return _layout(fig, height=300, legend=False, xaxis_title=t("after", lang), yaxis_title=t("before", lang))
@@ -288,7 +260,7 @@ def experiments_bars(rows: list[dict], series: list[tuple[str, str]]):
     for k, (key, name) in enumerate(series):
         fig.add_trace(go.Bar(
             y=[r["label"] for r in rows], x=[(r.get(key) or 0) * 100 for r in rows], name=name, orientation="h",
-            marker=dict(color=SERIES[k % len(SERIES)], cornerradius=4),
+            marker=dict(color=SERIES[k % len(SERIES)]),
             hovertemplate="%{y}<br>" + name + ": %{x:.1f}%<extra></extra>"))
     fig.update_layout(barmode="group", bargap=0.35, bargroupgap=0.08)
     fig.update_yaxes(autorange="reversed")
@@ -317,7 +289,7 @@ def prob_bars(probs: dict[str, np.ndarray], lang: str):
     fig = go.Figure()
     for k, (model, p) in enumerate(probs.items()):
         fig.add_trace(go.Bar(x=names, y=np.asarray(p) * 100, name=model,
-                             marker=dict(color=SERIES[k % len(SERIES)], cornerradius=4),
+                             marker=dict(color=SERIES[k % len(SERIES)]),
                              hovertemplate="%{x}: %{y:.1f}%<extra>" + model + "</extra>"))
     fig.update_layout(barmode="group", bargap=0.3, bargroupgap=0.08)
     fig.update_yaxes(range=[0, 100], ticksuffix="%")
@@ -335,7 +307,7 @@ def signature_scatter(vv_db, vh_db, labels, lang: str, max_points: int = 2500):
             idx = rng.choice(idx, max_points // 4, replace=False)
         fig.add_trace(go.Scattergl(
             x=vv_db[idx], y=vh_db[idx], mode="markers", name=CLASS_INFO[c][lang],
-            marker=dict(size=7, color=CLASS_INFO[c]["color"], opacity=0.75, line=dict(width=1, color="rgba(14,17,23,0.9)")),
+            marker=dict(size=7, color=CLASS_INFO[c]["color"], opacity=0.75, line=dict(width=1, color="#ffffff")),
             hovertemplate=CLASS_INFO[c][lang] + "<br>VV %{x:.1f} dB<br>VH %{y:.1f} dB<extra></extra>"))
     fig.update_xaxes(title="γ⁰ VV, dB")
     fig.update_yaxes(title="γ⁰ VH, dB")
@@ -353,8 +325,8 @@ def timeline(records, lang: str):
         if not recs:
             continue
         fig.add_trace(go.Scatter(
-            x=[r.start for r in recs], y=[f"{r.platform[-2:]} · T{r.track:03d}" for r in recs], mode="markers",
-            name=name, marker=dict(size=10, color=SERIES[k], line=dict(width=2, color="rgba(14,17,23,0.9)")),
+            x=[r.start for r in recs], y=[f"{r.platform[-2:]} T{r.track:03d}" for r in recs], mode="markers",
+            name=name, marker=dict(size=10, color=SERIES[k], line=dict(width=2, color="#ffffff")),
             customdata=[r.name for r in recs], hovertemplate="%{x|%Y-%m-%d %H:%M} UTC<br>%{customdata}<extra></extra>"))
     return _layout(fig, height=260)
 
@@ -364,14 +336,14 @@ def before_after_html(img_a: np.ndarray, img_b: np.ndarray, label_a: str, label_
     h, w = img_a.shape[:2]
     return f"""
 <div style="position:relative;width:100%;max-width:{int(height * w / h)}px;aspect-ratio:{w}/{h};margin:auto;
-            font-family:sans-serif;user-select:none;background:#111;border-radius:12px;overflow:hidden">
+            font-family:-apple-system,'Segoe UI',Roboto,sans-serif;user-select:none;background:#f4f5f7;border-radius:2px;overflow:hidden">
   <img src="{a}" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated">
   <div id="clip" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)">
     <img src="{b}" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated">
   </div>
-  <div id="bar" style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 4px #000"></div>
-  <span style="position:absolute;left:10px;top:8px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:4px">{escape(label_a)}</span>
-  <span style="position:absolute;right:10px;top:8px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:4px">{escape(label_b)}</span>
+  <div id="bar" style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff"></div>
+  <span style="position:absolute;left:10px;top:8px;color:#fff;background:rgba(14,33,61,.86);padding:3px 9px;border-radius:2px;font-size:14px">{escape(label_a)}</span>
+  <span style="position:absolute;right:10px;top:8px;color:#fff;background:rgba(14,33,61,.86);padding:3px 9px;border-radius:2px;font-size:14px">{escape(label_b)}</span>
   <input type="range" min="0" max="100" value="50" aria-label="before / after"
          style="position:absolute;bottom:10px;left:5%;width:90%"
          oninput="document.getElementById('clip').style.clipPath='inset(0 0 0 '+this.value+'%)';document.getElementById('bar').style.left=this.value+'%'">
