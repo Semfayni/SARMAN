@@ -1,0 +1,26 @@
+[theme]
+base = "light"
+primaryColor = "#0e213d"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+textColor = "#15181c"
+linkColor = "#a3263a"
+borderColor = "#e1e4e8"
+dataframeBorderColor = "#e1e4e8"
+showWidgetBorder = true
+baseRadius = "2px"
+buttonRadius = "2px"
+font = "sans-serif"
+headingFont = "serif"
+chartCategoricalColors = ["#0e213d", "#a3263a", "#8a9bb3", "#c98500"]
+metricValueFontWeight = 600
+
+[server]
+address = "127.0.0.1"
+maxUploadSize = 2000
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

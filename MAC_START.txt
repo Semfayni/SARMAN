@@ -1,0 +1,19 @@
+SARMAN on macOS
+
+1. Install Python 3.12 from python.org (skip if you already have it):
+   https://www.python.org/downloads/release/python-31210/
+   Download "macOS 64-bit universal2 installer" and click through it.
+
+2. Open Terminal (Cmd+Space, type Terminal, Enter).
+
+3. Type:  bash   followed by a space.
+   Drag run_mac.command from this folder into the Terminal window. Press Enter.
+
+   First run: installs packages, about 5-10 minutes, internet required.
+   Next runs: the app opens in the browser in about 10-20 seconds.
+
+4. Keep the Terminal window open while you use the app. Ctrl+C stops it.
+
+Demo scene: run  .venv/bin/python scripts/get_demo_scene.py  once (1.7 GB),
+then Classification -> bundled Kyiv scene -> Kyiv preset -> recommended model -> Classify.
+The satellite basemap and ASF search need internet.

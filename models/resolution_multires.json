@@ -1,0 +1,119 @@
+{
+  "native_10m": {
+    "n": 512,
+    "accuracy": 0.9844,
+    "macro_f1": 0.9867,
+    "kappa": 0.9746,
+    "per_class": {
+      "buildings": {
+        "precision": 0.98,
+        "recall": 0.98,
+        "f1": 0.98,
+        "support": 50
+      },
+      "plane": {
+        "precision": 0.9844,
+        "recall": 0.9882,
+        "f1": 0.9863,
+        "support": 255
+      },
+      "trees": {
+        "precision": 0.9833,
+        "recall": 0.9779,
+        "f1": 0.9806,
+        "support": 181
+      },
+      "water": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 26
+      }
+    },
+    "confusion_matrix": [
+      [
+        49,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        252,
+        3,
+        0
+      ],
+      [
+        1,
+        3,
+        177,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        26
+      ]
+    ]
+  },
+  "simulated_30m": {
+    "n": 512,
+    "accuracy": 0.9844,
+    "macro_f1": 0.9867,
+    "kappa": 0.9746,
+    "per_class": {
+      "buildings": {
+        "precision": 0.98,
+        "recall": 0.98,
+        "f1": 0.98,
+        "support": 50
+      },
+      "plane": {
+        "precision": 0.9844,
+        "recall": 0.9882,
+        "f1": 0.9863,
+        "support": 255
+      },
+      "trees": {
+        "precision": 0.9833,
+        "recall": 0.9779,
+        "f1": 0.9806,
+        "support": 181
+      },
+      "water": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 26
+      }
+    },
+    "confusion_matrix": [
+      [
+        49,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        252,
+        3,
+        0
+      ],
+      [
+        1,
+        3,
+        177,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        26
+      ]
+    ]
+  },
+  "note": "Same held-out patches, power averaged 3x3 and bilinearly upsampled. Not real RTC validation."
+}
